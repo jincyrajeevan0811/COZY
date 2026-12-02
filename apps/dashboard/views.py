@@ -42,6 +42,9 @@ def home(request):
     user = request.user
     if not user.has_access("dashboard.view"):
         return render(request, "dashboard/no_access.html", status=403)
+    from apps.orders.services import release_unpaid_orders_throttled
+
+    release_unpaid_orders_throttled()
     now = timezone.localtime()
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     month_start = today_start.replace(day=1)

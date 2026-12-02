@@ -11,8 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential pkg-config default-libmysqlclient-dev libjpeg62-turbo-dev zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt requirements-mysql.txt ./
+RUN pip install -r requirements-mysql.txt
 
 COPY . .
 RUN chmod +x docker/entrypoint.sh && useradd --create-home cozy && mkdir -p /app/media /app/staticfiles \

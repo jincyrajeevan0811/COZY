@@ -5,6 +5,7 @@ from . import views
 app_name = "orders"
 
 urlpatterns = [
+    path("cron/release-unpaid/", views.cron_release_unpaid, name="cron_release_unpaid"),
     path("checkout/", views.checkout, name="checkout"),
     path("checkout/summary/", views.checkout_summary, name="checkout_summary"),
     path("track/", views.track_order, name="track"),

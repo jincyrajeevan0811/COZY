@@ -5,7 +5,8 @@ import sys
 
 
 def main():
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
+    # Production settings on Vercel (VERCEL is set by the platform), development settings locally
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.prod" if os.environ.get("VERCEL") else "config.settings.dev")
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

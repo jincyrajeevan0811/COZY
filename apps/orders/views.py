@@ -27,6 +27,9 @@ def _selected_method(request):
 
 @login_required
 def checkout(request):
+    from .services import release_unpaid_orders_throttled
+
+    release_unpaid_orders_throttled()  # frees stock held by abandoned online payments
     cart = get_cart(request)
     if cart is None or not cart.items.exists():
         messages.info(request, "Your bag is empty.")
@@ -214,3 +217,25 @@ def track_order(request):
             messages.error(request, "We couldn't find an order with those details.")
     return render(request, "orders/track.html", {"form": form, "order": order,
                                                  "timeline": order.timeline() if order else None})
+
+
+def cron_release_unpaid(request):
+    """Scheduled job endpoint (Vercel Cron / any scheduler).
+
+    Requires `Authorization: Bearer <CRON_SECRET>`; Vercel sends this header automatically.
+    """
+    import hmac
+
+    from django.conf import settings
+    from django.core.management import call_command
+    from django.http import HttpResponseForbidden
+
+    secret = getattr(settings, "CRON_SECRET", "")
+    supplied = request.headers.get("Authorization", "")
+    if not secret or not hmac.compare_digest(supplied, f"Bearer {secret}"):
+        return HttpResponseForbidden("forbidden")
+    from io import StringIO
+
+    out = StringIO()
+    call_command("release_unpaid_orders", stdout=out)
+    return JsonResponse({"ok": True, "result": out.getvalue().strip()})

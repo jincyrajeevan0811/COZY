@@ -97,7 +97,7 @@ Requirements: Python 3.11+, and MySQL 8 (optional, SQLite works out of the box).
 ```bash
 git clone https://github.com/jincyrajeevan0811/COZY.git && cd COZY
 python3 -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt                             # on Windows/macOS without MySQL libs, remove mysqlclient for SQLite-only dev
+pip install -r requirements.txt                             # add -r requirements-mysql.txt only if you use MySQL
 cp .env.example .env
 
 # First run only: generate migrations for all apps, then commit the generated files
@@ -158,7 +158,11 @@ How it is secured:
 
 ---
 
-## Production deployment
+## Free deployment on Vercel
+
+Step-by-step guide: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md) (Vercel + Supabase database and image storage).
+
+## Production deployment (Docker)
 
 ```bash
 cp .env.example .env    # set DJANGO_SECRET_KEY, DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS,

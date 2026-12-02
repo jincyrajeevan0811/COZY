@@ -1,5 +1,5 @@
 from .base import *  # noqa: F401,F403
-from .base import STORAGES, env, env_bool
+from .base import ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, STORAGES, env, env_bool
 
 DEBUG = False
 SECRET_KEY = env("DJANGO_SECRET_KEY", required=True)
@@ -24,3 +24,19 @@ STORAGES = {
     **STORAGES,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# ---------------------------------------------------------------------------
+# Vercel (detected through Vercel's system environment variables)
+# ---------------------------------------------------------------------------
+IS_VERCEL = bool(env("VERCEL", ""))
+if IS_VERCEL:
+    for host in (env("VERCEL_URL", ""), env("VERCEL_PROJECT_PRODUCTION_URL", ""), env("VERCEL_BRANCH_URL", "")):
+        if host:
+            ALLOWED_HOSTS.append(host)
+            CSRF_TRUSTED_ORIGINS.append(f"https://{host}")
+    ALLOWED_HOSTS.append(".vercel.app")
+    # Vercel runs collectstatic at build time and serves /static/ from its CDN.
+    STORAGES = {**STORAGES, "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
+    # Vercel's request body limit is 4.5 MB, so keep uploads below it.
+    MAX_IMAGE_UPLOAD_MB = min(MAX_IMAGE_UPLOAD_MB, 4)  # noqa: F405
+    DEMO_AUTO_SEED = False

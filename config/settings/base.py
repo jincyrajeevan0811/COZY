@@ -109,13 +109,44 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
-ASGI_APPLICATION = "config.asgi.application"
 
 # ---------------------------------------------------------------------------
 # Database: MySQL preferred, SQLite for quick local development
 # ---------------------------------------------------------------------------
 DB_ENGINE = env("DB_ENGINE", "sqlite").lower()
-if DB_ENGINE == "mysql":
+DATABASE_URL = env("DATABASE_URL", "")
+
+
+def _database_from_url(url):
+    """postgres://user:pass@host:port/name?sslmode=require  or  mysql://… → Django DATABASES entry."""
+    from urllib.parse import parse_qsl, unquote, urlparse
+
+    parsed = urlparse(url)
+    engines = {"postgres": "django.db.backends.postgresql", "postgresql": "django.db.backends.postgresql",
+               "mysql": "django.db.backends.mysql"}
+    scheme = parsed.scheme.split("+")[0]
+    if scheme not in engines:
+        raise ImproperlyConfigured(f"Unsupported DATABASE_URL scheme: {parsed.scheme}")
+    config = {
+        "ENGINE": engines[scheme],
+        "NAME": unquote(parsed.path.lstrip("/")),
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
+        "HOST": parsed.hostname or "",
+        "PORT": str(parsed.port or ""),
+        "OPTIONS": dict(parse_qsl(parsed.query)),
+        # Serverless: don't keep connections between requests
+        "CONN_MAX_AGE": int(env("DB_CONN_MAX_AGE", "0")),
+    }
+    if scheme in ("postgres", "postgresql"):
+        # Works with transaction-mode connection poolers (Supabase pooler port 6543, Neon pooled URLs)
+        config["DISABLE_SERVER_SIDE_CURSORS"] = True
+    return config
+
+
+if DATABASE_URL:
+    DATABASES = {"default": _database_from_url(DATABASE_URL)}
+elif DB_ENGINE == "mysql":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
@@ -198,6 +229,30 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 MAX_IMAGE_UPLOAD_MB = int(env("MAX_IMAGE_UPLOAD_MB", "5"))
 
+# Serverless hosts (Vercel) have no permanent disk, so uploaded images must go to object storage.
+S3_BUCKET = env("S3_BUCKET", "")
+if S3_BUCKET:
+    # Newer boto3 adds checksums that some S3-compatible services (Supabase, R2) reject
+    os.environ.setdefault("AWS_REQUEST_CHECKSUM_CALCULATION", "when_required")
+    os.environ.setdefault("AWS_RESPONSE_CHECKSUM_VALIDATION", "when_required")
+    INSTALLED_APPS.append("storages")
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": S3_BUCKET,
+            "endpoint_url": env("S3_ENDPOINT_URL", "") or None,
+            "access_key": env("S3_ACCESS_KEY_ID", ""),
+            "secret_key": env("S3_SECRET_ACCESS_KEY", ""),
+            "region_name": env("S3_REGION", "") or None,
+            # Public URL prefix without https://, e.g. <ref>.supabase.co/storage/v1/object/public/cozy-media
+            "custom_domain": env("S3_PUBLIC_DOMAIN", "") or None,
+            "querystring_auth": False,
+            "file_overwrite": False,
+            "default_acl": None,
+            "addressing_style": "path",
+        },
+    }
+
 # ---------------------------------------------------------------------------
 # Cache (Redis if configured, otherwise local memory)
 # ---------------------------------------------------------------------------
@@ -226,6 +281,7 @@ SITE_URL = env("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", "")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", "")
 RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", "")
+CRON_SECRET = env("CRON_SECRET", "")
 UNPAID_ORDER_TIMEOUT_MINUTES = int(env("UNPAID_ORDER_TIMEOUT_MINUTES", "30"))
 
 # ---------------------------------------------------------------------------

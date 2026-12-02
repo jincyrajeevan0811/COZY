@@ -411,3 +411,38 @@ def process_refund(refund, user, reference="", use_gateway=True):
     if total_refunded < order.grand_total:
         Order.objects.filter(pk=order.pk).update(payment_status="partially_refunded")
     return refund
+
+
+def release_unpaid_orders():
+    """Cancel online orders never paid within UNPAID_ORDER_TIMEOUT_MINUTES and return their stock.
+
+    Returns (released_count, errors). Used by the management command, the cron endpoint and
+    `release_unpaid_orders_throttled` (for hosts whose scheduler only runs daily).
+    """
+    from datetime import timedelta
+
+    from django.conf import settings
+
+    cutoff = timezone.now() - timedelta(minutes=settings.UNPAID_ORDER_TIMEOUT_MINUTES)
+    orders = Order.objects.filter(payment_method=Order.PAYMENT_RAZORPAY, payment_status__in=["pending", "failed"],
+                                  status=Order.PENDING, created_at__lt=cutoff)
+    released, errors = 0, []
+    for order in orders:
+        try:
+            change_status(order, Order.CANCELLED, note="Payment not completed in time — stock released",
+                          notify_customer=True)
+            released += 1
+        except OrderError as exc:
+            errors.append(f"{order.order_number}: {exc}")
+    return released, errors
+
+
+def release_unpaid_orders_throttled(every_seconds=600):
+    """Run the release at most once per `every_seconds` (cheap enough to call from busy views)."""
+    from django.core.cache import cache
+
+    if cache.add("cozy:release-unpaid-lock", 1, every_seconds):
+        try:
+            release_unpaid_orders()
+        except Exception:
+            logger.exception("Releasing unpaid orders failed")

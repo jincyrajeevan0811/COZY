@@ -9,6 +9,8 @@ image_extension_validator = FileExtensionValidator(allowed_extensions=ALLOWED_IM
 
 def validate_image_file(file):
     """Validate size and real image content for uploads (not only the extension)."""
+    if getattr(file, "_committed", False) and not hasattr(file, "content_type"):
+        return  # already stored and validated when it was uploaded (avoids re-downloading from object storage)
     max_mb = getattr(settings, "MAX_IMAGE_UPLOAD_MB", 5)
     if file.size > max_mb * 1024 * 1024:
         raise ValidationError(f"Image must be smaller than {max_mb} MB.")

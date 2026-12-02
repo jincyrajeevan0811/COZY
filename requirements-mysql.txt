@@ -1,0 +1,3 @@
+# Extra driver for MySQL deployments (Docker / VPS). Needs libmysqlclient-dev + pkg-config to build.
+-r requirements.txt
+mysqlclient>=2.2
