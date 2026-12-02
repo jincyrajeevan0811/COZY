@@ -1,16 +1,61 @@
 {% extends "base/base.html" %}
 {% block content %}
 {% for block in sections %}
-{% with s=block.section items=block.items %}
+{% with s=block.section items=block.items showcase=block.showcase from_price=block.from_price %}
 
 {% if block.key == "hero" and not items %}
-<section class="hero-fallback">
-  <div class="container"><div class="col-lg-7">
-    <span class="eyebrow">Welcome to {{ site.site_name }}</span>
-    <h1 class="display-serif">{{ site.tagline }}</h1>
-    <p class="text-muted mt-3">Add hero banners from the dashboard to replace this welcome block.</p>
-    <a class="btn btn-cozy mt-2" href="{% url 'products:list' %}">Shop the collection</a>
-  </div></div>
+<section class="hero-show" aria-label="Welcome">
+  <div class="hs-bg" aria-hidden="true">
+    <span class="hs-blob b1"></span><span class="hs-blob b2"></span><span class="hs-blob b3"></span>
+    <span class="hs-orbit o1"></span><span class="hs-orbit o2"></span>
+    {% for i in "123456789012" %}<span class="hs-spark s{{ forloop.counter }}"></span>{% endfor %}
+    <svg class="hs-float f1" viewBox="0 0 64 64"><circle cx="32" cy="36" r="18" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 6l9 10-9 8-9-8z" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>
+    <svg class="hs-float f2" viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="url(#pearl)"/><defs><radialGradient id="pearl" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9dccd"/></radialGradient></defs></svg>
+    <svg class="hs-float f3" viewBox="0 0 64 64"><path d="M32 4l12 14-12 42L20 18z" fill="rgba(255,255,255,.75)" stroke="currentColor" stroke-width="2"/><path d="M20 18h24" stroke="currentColor" stroke-width="2"/></svg>
+    <svg class="hs-float f4" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/></svg>
+  </div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6 hs-copy">
+        <span class="hs-pill"><span class="dot"></span> New season drop is live</span>
+        <h1 class="hs-title">Jewellery that<br>feels like <span class="hs-shimmer">you</span></h1>
+        <div class="hs-rotator" aria-label="Earrings, necklaces, rings, bracelets and gift sets">
+          <span>Shop</span>
+          <span class="words"><span>earrings</span><span>necklaces</span><span>rings</span><span>bracelets</span><span>gift sets</span></span>
+        </div>
+        <p class="hs-sub">{{ site.tagline }} — trend-led Korean, western and festive pieces{% if from_price %} from {{ from_price|inr:"auto" }}{% endif %}, delivered across India.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-cozy btn-lg" href="{% url 'products:list' %}">Shop the collection</a>
+          <a class="btn btn-light-cozy btn-lg" href="{% url 'products:collection' 'new-arrivals' %}">New arrivals</a>
+        </div>
+        <div class="hs-trust">
+          <span><i class="bi bi-truck"></i> Free shipping over {{ site.free_shipping_threshold|inr:"auto" }}</span>
+          <span><i class="bi bi-arrow-repeat"></i> {{ site.return_window_days }}-day returns</span>
+          <span><i class="bi bi-shield-check"></i> Secure UPI & cards</span>
+        </div>
+        {% if user.is_staff_member %}<p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle"></i> Staff tip: add hero banners in the dashboard to show a photo slider here instead.</p>{% endif %}
+      </div>
+      <div class="col-lg-6">
+        <div class="hs-stage">
+          <span class="hs-ring" aria-hidden="true"></span>
+          {% if showcase %}
+          {% for product in showcase %}
+          <a href="{{ product.get_absolute_url }}" class="hs-card c{{ forloop.counter }}">
+            {% with img=product.primary_image %}{% if img %}<img src="{{ img.image.url }}" alt="{{ product.name }}" {% if forloop.first %}fetchpriority="high"{% endif %}>{% endif %}{% endwith %}
+            <span class="hs-card-info"><span class="name">{{ product.name }}</span><span class="price">{{ product.price|inr:"auto" }}</span></span>
+          </a>
+          {% endfor %}
+          {% else %}
+          <div class="hs-card c1 hs-art"><svg viewBox="0 0 200 250" aria-hidden="true"><path d="M40 60 Q100 160 160 60" fill="none" stroke="#C9A66B" stroke-width="5"/><path d="M100 132 l18 26 -18 34 -18 -34z" fill="#fff" stroke="#C9A66B" stroke-width="3"/></svg></div>
+          <div class="hs-card c2 hs-art"><svg viewBox="0 0 200 250" aria-hidden="true"><circle cx="100" cy="140" r="50" fill="none" stroke="#B76E79" stroke-width="12"/><path d="M100 60 l22 24 -22 18 -22 -18z" fill="#fff" stroke="#B76E79" stroke-width="3"/></svg></div>
+          <div class="hs-card c3 hs-art"><svg viewBox="0 0 200 250" aria-hidden="true"><circle cx="70" cy="80" r="8" fill="none" stroke="#C9A66B" stroke-width="4"/><circle cx="130" cy="80" r="8" fill="none" stroke="#C9A66B" stroke-width="4"/><path d="M70 88v50M130 88v50" stroke="#C9A66B" stroke-width="3"/><ellipse cx="70" cy="160" rx="20" ry="26" fill="#fff" stroke="#C9A66B" stroke-width="3"/><ellipse cx="130" cy="160" rx="20" ry="26" fill="#fff" stroke="#C9A66B" stroke-width="3"/></svg></div>
+          {% endif %}
+          <div class="hs-badge">{% if site.cod_enabled %}<strong>COD</strong><span>Cash on delivery<br>available</span>{% else %}<strong>UPI</strong><span>Secure online<br>payments</span>{% endif %}</div>
+          <div class="hs-tag">✦ Gift-ready packaging</div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 {% elif block.key == "hero" %}
@@ -46,6 +91,7 @@
     <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
     {% endif %}
   </div>
+  <div class="hero-sparkles" aria-hidden="true">{% for i in "12345678" %}<span class="hs-spark s{{ forloop.counter }}"></span>{% endfor %}</div>
   <div class="hero-scroll d-none d-md-block">SCROLL</div>
 </section>
 

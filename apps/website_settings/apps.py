@@ -6,3 +6,6 @@ class WebsiteSettingsConfig(AppConfig):
     name = "apps.website_settings"
     label = "website_settings"
     verbose_name = "Website Settings"
+
+    def ready(self):
+        from . import signals  # noqa: F401

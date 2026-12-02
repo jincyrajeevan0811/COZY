@@ -3,3 +3,5 @@ from .base import env_bool
 
 DEBUG = env_bool("DJANGO_DEBUG", True)
 ALLOWED_HOSTS = ["*"]
+
+DEMO_AUTO_SEED = env_bool("DEMO_AUTO_SEED", True)

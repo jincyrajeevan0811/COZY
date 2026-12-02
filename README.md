@@ -103,7 +103,7 @@ cp .env.example .env
 # First run only: generate migrations for all apps, then commit the generated files
 python manage.py makemigrations accounts categories products inventory cart wishlist coupons shipping \
   orders payments reviews notifications support website_settings dashboard
-python manage.py migrate            # also creates the default roles & permissions
+python manage.py migrate            # creates roles & permissions; in dev it also auto-loads demo data if the store is empty
 python manage.py seed_cozy          # demo categories, ~36 products with real photos, banners, pages, coupons…
 python manage.py createsuperuser    # your Super Admin (email + password)
 python manage.py runserver

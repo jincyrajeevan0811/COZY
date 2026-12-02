@@ -234,6 +234,9 @@ UNPAID_ORDER_TIMEOUT_MINUTES = int(env("UNPAID_ORDER_TIMEOUT_MINUTES", "30"))
 WHATSAPP_API_URL = env("WHATSAPP_API_URL", "")
 WHATSAPP_API_TOKEN = env("WHATSAPP_API_TOKEN", "")
 
+# Load demo catalogue automatically after the first migrate (dev only; see website_settings/signals.py)
+DEMO_AUTO_SEED = env_bool("DEMO_AUTO_SEED", False)
+
 DJANGO_ADMIN_URL = env("DJANGO_ADMIN_URL", "secure-django-admin/")
 DASHBOARD_URL = env("DASHBOARD_URL", "cozy-admin/")
 

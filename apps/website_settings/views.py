@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import F
+from django.db.models import F, Min
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -38,31 +38,53 @@ def ensure_home_sections():
     return HomeSection.objects.filter(is_visible=True)
 
 
+def _with_fallback(primary, fallback, limit, minimum=4):
+    """Never leave a homepage product section empty: top up flagged products with other active ones."""
+    items = list(primary[:limit])
+    if len(items) < min(minimum, limit):
+        seen = {p.pk for p in items}
+        for product in fallback[: limit * 2]:
+            if product.pk not in seen:
+                items.append(product)
+                seen.add(product.pk)
+            if len(items) >= limit:
+                break
+    return items
+
+
 def home(request):
     from apps.categories.models import Category
     from apps.products.models import Product
 
     listing = Product.objects.for_listing()
+    latest = listing.order_by("-created_at")
     sections = []
     for section in ensure_home_sections():
         limit = section.item_limit or 8
         data = None
         if section.key == "hero":
-            sections.append({"key": "hero", "section": section,
-                             "items": list(Banner.objects.live().filter(position=Banner.HERO))})
+            sections.append({
+                "key": "hero", "section": section,
+                "items": list(Banner.objects.live().filter(position=Banner.HERO)),
+                # Products with photos for the animated showcase hero (used when no banners exist)
+                "showcase": list(latest.filter(images__isnull=False).distinct()[:3]),
+                "from_price": Product.objects.active().aggregate(m=Min("price"))["m"],
+            })
             continue
         elif section.key == "categories":
             data = Category.objects.active().filter(show_on_homepage=True)[:limit]
         elif section.key == "new_arrivals":
-            data = listing.filter(is_new_arrival=True).order_by("-created_at")[:limit]
+            data = _with_fallback(listing.filter(is_new_arrival=True).order_by("-created_at"), latest, limit)
         elif section.key == "bestsellers":
-            data = listing.filter(is_bestseller=True).order_by("-sold_count")[:limit]
+            data = _with_fallback(listing.filter(is_bestseller=True).order_by("-sold_count"),
+                                  listing.order_by("-sold_count", "-created_at"), limit)
         elif section.key == "trending":
-            data = listing.filter(is_trending=True).order_by("-view_count")[:limit]
+            data = _with_fallback(listing.filter(is_trending=True).order_by("-view_count"),
+                                  listing.order_by("-view_count", "-created_at"), limit)
         elif section.key == "featured":
-            data = listing.filter(is_featured=True)[:limit]
+            data = _with_fallback(listing.filter(is_featured=True), listing.order_by("-avg_rating", "-sold_count"), limit)
         elif section.key == "discount":
-            data = listing.filter(original_price__gt=F("price")).order_by("price")[:limit]
+            data = list(listing.filter(original_price__gt=F("price")).order_by("price")[:limit])
         elif section.key == "promo_banners":
             data = Banner.objects.live().filter(position=Banner.PROMO)[:4]
         elif section.key == "offers":
