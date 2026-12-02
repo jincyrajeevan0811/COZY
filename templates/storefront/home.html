@@ -24,9 +24,9 @@
           <span class="words"><span>earrings</span><span>necklaces</span><span>rings</span><span>bracelets</span><span>gift sets</span></span>
         </div>
         <p class="hs-sub">{{ site.tagline }} — trend-led Korean, western and festive pieces{% if from_price %} from {{ from_price|inr:"auto" }}{% endif %}, delivered across India.</p>
-        <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-cozy btn-lg" href="{% url 'products:list' %}">Shop the collection</a>
-          <a class="btn btn-light-cozy btn-lg" href="{% url 'products:collection' 'new-arrivals' %}">New arrivals</a>
+        <div class="hero-ctas mt-4">
+          <a class="btn-hero btn-hero-dark" href="{% url 'products:list' %}"><span>Shop now</span><span class="btn-hero-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>
+          <a class="btn-hero btn-hero-ghost on-light" href="{% url 'products:collection' 'new-arrivals' %}"><span>Explore all</span><span class="btn-hero-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>
         </div>
         <div class="hs-trust">
           <span><i class="bi bi-truck"></i> Free shipping over {{ site.free_shipping_threshold|inr:"auto" }}</span>
@@ -74,9 +74,9 @@
             {% if b.eyebrow %}<span class="eyebrow">{{ b.eyebrow }}</span>{% endif %}
             <h1>{{ b.title }}</h1>
             {% if b.subtitle %}<p>{{ b.subtitle }}</p>{% endif %}
-            <div class="d-flex gap-2 flex-wrap {% if b.text_align == 'center' %}justify-content-center{% elif b.text_align == 'right' %}justify-content-end{% endif %}">
-              {% if b.link %}<a href="{{ b.link }}" class="btn btn-white btn-lg">{{ b.button_text|default:"Shop now" }}</a>{% endif %}
-              <a href="{% url 'products:list' %}" class="btn btn-ghost-white btn-lg d-none d-sm-inline-block">Explore all</a>
+            <div class="hero-ctas {% if b.text_align == 'center' %}justify-content-center{% elif b.text_align == 'right' %}justify-content-end{% endif %}">
+              {% if b.link %}<a class="btn-hero btn-hero-light" href="{{ b.link }}"><span>{{ b.button_text|default:"Shop now" }}</span><span class="btn-hero-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>{% endif %}
+              <a class="btn-hero btn-hero-ghost on-dark" href="{% url 'products:list' %}"><span>Explore all</span><span class="btn-hero-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>
             </div>
           </div></div>
         </div>
@@ -157,7 +157,7 @@
           </a>
           {% endfor %}
         </div>
-        <a href="{% url 'products:collection' 'featured' %}" class="btn btn-cozy mt-4">Shop all featured</a>
+        <div class="hero-ctas mt-4"><a class="btn-hero btn-hero-dark" href="{% url 'products:collection' 'featured' %}"><span>Shop all featured</span><span class="btn-hero-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a></div>
       </div>
     </div>
   </div>
@@ -221,7 +221,7 @@
           <div><strong data-unit="m">00</strong><small>Min</small></div>
           <div><strong data-unit="s">00</strong><small>Sec</small></div>
         </div>
-        {% if b.link %}<a href="{{ b.link }}" class="btn btn-white btn-lg">{{ b.button_text|default:"Shop the offer" }}</a>{% endif %}
+        {% if b.link %}<div class="hero-ctas"><a class="btn-hero btn-hero-light" href="{{ b.link }}"><span>{{ b.button_text|default:"Shop the offer" }}</span><span class="btn-hero-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a></div>{% endif %}
       </div>
     </div>
   </div>
@@ -245,7 +245,7 @@
               <div><strong>Pan-India</strong><small>Delivery</small></div>
             </div>
             <div class="signature">with love, team {{ site.site_name }}</div>
-            <a href="{% url 'products:list' %}" class="btn btn-cozy mt-4">Discover the collection</a>
+            <div class="hero-ctas mt-4"><a class="btn-hero btn-hero-dark" href="{% url 'products:list' %}"><span>Discover the collection</span><span class="btn-hero-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a></div>
           </div>
         </div>
       </div>

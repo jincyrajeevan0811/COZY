@@ -359,6 +359,36 @@
     });
   }
 
+  // ---------------------------------------------------------------- product cards on touch screens
+  // Phones/tablets have no hover, so cards play the same effect (second photo, shine,
+  // "Add to bag" button) when they reach the middle of the screen. The first tap on an
+  // inactive card's image reveals it; the next tap opens the product.
+  const touchDevice = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  if (touchDevice) {
+    const activate = (card, on) => card.classList.toggle("is-active", on);
+    let cardObserver = null;
+    if ("IntersectionObserver" in window) {
+      cardObserver = new IntersectionObserver((entries) => entries.forEach((en) => activate(en.target, en.isIntersecting)),
+        { rootMargin: "-30% 0px -30% 0px", threshold: 0 });
+    }
+    const watchCards = (ctx = document) => $$(".product-card:not([data-watched])", ctx).forEach((card) => {
+      card.dataset.watched = "1";
+      if (cardObserver) cardObserver.observe(card);
+    });
+    watchCards();
+    window.cozyWatchCards = watchCards;
+    document.addEventListener("click", (e) => {
+      const media = e.target.closest(".product-card .pc-media");
+      if (!media) return;
+      const card = media.closest(".product-card");
+      if (!card.classList.contains("is-active")) {
+        e.preventDefault();
+        $$(".product-card.is-active").forEach((c) => c !== card && activate(c, false));
+        activate(card, true);
+      }
+    });
+  }
+
   // ---------------------------------------------------------------- confirmations
   document.addEventListener("submit", (e) => {
     const form = e.target.closest("[data-confirm]");

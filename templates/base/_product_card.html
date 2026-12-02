@@ -1,5 +1,6 @@
 {% with img=product.primary_image img2=product.secondary_image %}
 <article class="product-card" data-product-scope>
+  <div class="pc-figure">
   <a href="{{ product.get_absolute_url }}" class="pc-media" aria-label="{{ product.name }}">
     {% if img %}
       <img class="pc-primary" src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" loading="lazy">
@@ -18,7 +19,7 @@
   </div>
   <button type="button" class="pc-wish js-wishlist {% if product.id in wishlist_ids %}active{% endif %}" data-url="{% url 'wishlist:toggle' product.id %}" aria-label="Add {{ product.name }} to wishlist"><i class="bi bi-heart"></i></button>
   <div class="pc-actions">
-    <button type="button" class="btn" data-quick-view="{% url 'products:quick_view' product.slug %}">Quick view</button>
+    <button type="button" class="btn pc-qv" data-quick-view="{% url 'products:quick_view' product.slug %}" title="Quick view" aria-label="Quick view {{ product.name }}"><i class="bi bi-eye"></i></button>
     {% if product.in_stock and not product.has_variants %}
     <form class="js-add-to-cart d-flex flex-fill" method="post" action="{% url 'cart:add' %}">
       {% csrf_token %}<input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1">
@@ -27,6 +28,7 @@
     {% elif product.in_stock %}
     <a href="{{ product.get_absolute_url }}" class="btn">Choose options</a>
     {% endif %}
+  </div>
   </div>
   <div class="pc-body">
     <div class="pc-meta"><span class="pc-cat">{{ product.category.name }}</span>{% if product.color and product.color.color_code %}<span class="small text-muted" title="{{ product.color.value }}"><span class="pc-swatch" style="background:{{ product.color.color_code }}"></span><span class="pc-color-name">{{ product.color.value }}</span></span>{% endif %}</div>
