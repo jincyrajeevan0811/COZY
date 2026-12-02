@@ -1,0 +1,24 @@
+[project]
+name = "cozy"
+version = "1.0.0"
+description = "COZY fashion jewellery e-commerce (Django)"
+requires-python = ">=3.12"
+# Keep in sync with requirements.txt
+dependencies = [
+    "Django>=5.2,<6.1",
+    "Pillow>=10.4",
+    "python-dotenv>=1.0",
+    "PyMySQL>=1.1",
+    "certifi>=2024.2",
+    "psycopg[binary]>=3.2",
+    "django-storages[s3]>=1.14",
+    "reportlab>=4.2",
+    "openpyxl>=3.1",
+    "whitenoise>=6.7",
+    "gunicorn>=22.0",
+    "redis>=5.0",
+]
+
+[tool.vercel.scripts]
+# Runs on Vercel after dependencies are installed: migrate, demo data, admin account
+build = "python scripts/vercel_build.py"

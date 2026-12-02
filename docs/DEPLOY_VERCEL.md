@@ -59,7 +59,18 @@ S3_SECRET_ACCESS_KEY=...
 S3_PUBLIC_DOMAIN=<ref>.supabase.co/storage/v1/object/public/cozy-media
 ```
 
-## 2. Create the tables and load data from your computer
+## Automatic database setup on Vercel
+
+Every Vercel build runs `scripts/vercel_build.py` (configured in `pyproject.toml`). When `DATABASE_URL` is set it:
+
+1. applies migrations,
+2. loads the demo catalogue if the shop has no products (with photos only when `S3_*` storage is configured),
+3. creates an admin account if you set `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`.
+
+**Diagnostics:** open `https://<your-site>/healthz/?key=<CRON_SECRET>` to see the database connection,
+pending migrations, product/admin counts and the exact error if the home page fails.
+
+## 2. Create the tables and load data from your computer (optional)
 
 Vercel doesn't run `migrate`, so you run it once from your own computer against Supabase.
 
