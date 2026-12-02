@@ -15,6 +15,24 @@ two more free services:
 
 ---
 
+## Using MySQL instead of PostgreSQL (TiDB Cloud Starter, free)
+
+COZY works with MySQL on Vercel through the PyMySQL driver (no build tools needed).
+TiDB Cloud Starter is a free MySQL-compatible database:
+
+1. Sign up at https://tidbcloud.com → create a **Starter** cluster (free) in the region closest to you.
+2. Open the cluster → **SQL Editor** → run `CREATE DATABASE cozy;`
+3. Click **Connect** → **Generate Password** (save it). Note the **Host**, **Port** (4000) and **User**.
+4. Your connection URL is:
+   ```
+   DATABASE_URL=mysql://<user>:<password>@<host>:4000/cozy?ssl-mode=REQUIRED
+   ```
+   Example: `mysql://3xAbc.root:MyPass123@gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/cozy?ssl-mode=REQUIRED`
+5. Continue with step 2 below (migrate from your computer), then add `DATABASE_URL` in Vercel.
+   For image uploads you still need object storage (step 1, points 3–4: a Supabase Storage bucket works on its own).
+6. In Vercel → Settings → Functions → Function Region, pick the region matching your TiDB host
+   (`ap-southeast-1` → Singapore `sin1`, `ap-northeast-1` → Tokyo `hnd1`, `us-east-1` → Washington `iad1`).
+
 ## 1. Create the Supabase project (database + image storage)
 
 1. Sign up at https://supabase.com → **New project**. Choose a region close to your customers

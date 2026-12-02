@@ -1,7 +1,9 @@
 Django>=5.2,<6.1
 Pillow>=10.4
 python-dotenv>=1.0
-psycopg[binary]>=3.2      # PostgreSQL (Vercel / Supabase / Neon)
+PyMySQL>=1.1             # MySQL / TiDB driver that installs anywhere (Vercel, Windows)
+certifi>=2024.2           # trusted certificates for encrypted database connections
+psycopg[binary]>=3.2      # PostgreSQL (optional alternative database)
 django-storages[s3]>=1.14 # uploaded images on S3-compatible storage (Supabase Storage, Cloudflare R2, AWS S3)
 reportlab>=4.2            # PDF invoices and report exports
 openpyxl>=3.1             # Excel exports and bulk product upload

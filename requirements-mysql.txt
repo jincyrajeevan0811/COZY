@@ -1,3 +1,4 @@
-# Extra driver for MySQL deployments (Docker / VPS). Needs libmysqlclient-dev + pkg-config to build.
+# Optional faster C driver for MySQL on Docker / VPS (PyMySQL in requirements.txt works everywhere).
+# Needs libmysqlclient-dev + pkg-config to build.
 -r requirements.txt
 mysqlclient>=2.2

@@ -20,8 +20,8 @@ class ServerlessSetupCheckMiddleware:
                 "max-width:640px;margin:10vh auto;padding:0 20px;line-height:1.6'>"
                 "<h1 style='font-weight:600'>COZY is deployed &mdash; one step left</h1>"
                 "<p>The site isn't connected to a database yet. In Vercel, open <b>Settings &rarr; Environment "
-                "Variables</b>, add <code>DATABASE_URL</code> (your Supabase Transaction pooler URL ending in "
-                "<code>?sslmode=require</code>), then redeploy.</p>"
+                "Variables</b>, add <code>DATABASE_URL</code> (for example "
+                "<code>mysql://user:password@host:4000/cozy?ssl-mode=REQUIRED</code>), then redeploy.</p>"
                 "<p>Run <code>python manage.py migrate</code> against that database from your computer first. "
                 "The full steps are in <code>docs/DEPLOY_VERCEL.md</code>.</p>",
                 status=503,

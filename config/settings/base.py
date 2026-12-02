@@ -112,7 +112,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # ---------------------------------------------------------------------------
-# Database: MySQL preferred, SQLite for quick local development
+# Database: DATABASE_URL (MySQL/TiDB or Postgres), MySQL via DB_* settings, or SQLite for local development
 # ---------------------------------------------------------------------------
 DB_ENGINE = env("DB_ENGINE", "sqlite").lower()
 DATABASE_URL = env("DATABASE_URL", "")
@@ -142,6 +142,22 @@ def _database_from_url(url):
     if scheme in ("postgres", "postgresql"):
         # Works with transaction-mode connection poolers (Supabase pooler port 6543, Neon pooled URLs)
         config["DISABLE_SERVER_SIDE_CURSORS"] = True
+    else:
+        # MySQL / MySQL-compatible (TiDB Cloud, Aiven, Railway, own server)
+        opts = config["OPTIONS"]
+        ssl_flag = ""
+        for key in ("ssl-mode", "ssl_mode", "sslmode", "ssl"):
+            ssl_flag = ssl_flag or str(opts.pop(key, ""))
+        opts.setdefault("charset", "utf8mb4")
+        opts.setdefault("init_command", "SET sql_mode='STRICT_TRANS_TABLES'")
+        cloud_host = config["HOST"].endswith((".tidbcloud.com", ".aivencloud.com", ".psdb.cloud"))
+        if cloud_host or ssl_flag.lower() in ("1", "true", "require", "required", "verify_ca", "verify_identity"):
+            try:
+                import certifi
+
+                opts["ssl"] = {"ca": certifi.where()}  # encrypted + verified connection
+            except ImportError:
+                opts["ssl"] = {}
     return config
 
 
