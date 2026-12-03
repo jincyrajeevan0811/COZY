@@ -63,14 +63,21 @@ def main():
 
     from apps.products.models import Product
 
+    from django.conf import settings
+
+    from apps.core.models import StoredFile
+
+    keeps_files = not settings.STORAGES["default"]["BACKEND"].endswith("FileSystemStorage")
     if not Product.objects.exists():
-        if os.environ.get("S3_BUCKET"):
+        if keeps_files:
             print("[cozy] Empty shop – loading demo data with photos…")
             call_command("seed_cozy")
         else:
-            # Without object storage, uploaded/seeded images can't be kept on Vercel.
-            print("[cozy] Empty shop – loading demo data (no photos: S3_* storage not configured)…")
+            print("[cozy] Empty shop – loading demo data (no photos: no permanent file storage)…")
             call_command("seed_cozy", no_images=True)
+    elif keeps_files and "DatabaseStorage" in settings.STORAGES["default"]["BACKEND"] and not StoredFile.objects.exists():
+        print("[cozy] Adding photos to the existing demo products…")
+        call_command("seed_cozy", replace_images=True)
     else:
         print("[cozy] Products already exist – demo data not loaded.")
 

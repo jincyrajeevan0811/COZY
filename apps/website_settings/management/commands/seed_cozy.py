@@ -289,7 +289,8 @@ class Command(BaseCommand):
         self.stdout.write("✓ categories & attributes")
 
         rng = random.Random(42)
-        target = opts["products"]
+        # Only top up to the requested number of demo products, so re-running never duplicates the catalogue
+        target = max(0, opts["products"] - Product.objects.filter(sku__startswith="CZ-").count())
         created_count = 0
         cat_names = list(NOUNS.keys())
         i = 0

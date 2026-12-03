@@ -248,6 +248,9 @@ MAX_IMAGE_UPLOAD_MB = int(env("MAX_IMAGE_UPLOAD_MB", "5"))
 
 # Serverless hosts (Vercel) have no permanent disk, so uploaded images must go to object storage.
 S3_BUCKET = env("S3_BUCKET", "")
+MEDIA_STORAGE = env("MEDIA_STORAGE", "").lower()  # "database" keeps uploads in the database
+if MEDIA_STORAGE == "database" and not S3_BUCKET:
+    STORAGES["default"] = {"BACKEND": "apps.core.storage.DatabaseStorage"}
 if S3_BUCKET:
     # Newer boto3 adds checksums that some S3-compatible services (Supabase, R2) reject
     os.environ.setdefault("AWS_REQUEST_CHECKSUM_CALCULATION", "when_required")

@@ -40,3 +40,6 @@ if IS_VERCEL:
     # Vercel's request body limit is 4.5 MB, so keep uploads below it.
     MAX_IMAGE_UPLOAD_MB = min(MAX_IMAGE_UPLOAD_MB, 4)  # noqa: F405
     DEMO_AUTO_SEED = False
+    # No permanent disk on Vercel: keep uploads in the database unless S3-compatible storage is configured
+    if not env("S3_BUCKET", ""):
+        STORAGES = {**STORAGES, "default": {"BACKEND": "apps.core.storage.DatabaseStorage"}}

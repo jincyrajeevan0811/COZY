@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
+from apps.core.files_view import stored_file
 from apps.core.health import healthz
 from apps.website_settings import views as site_views
 from apps.website_settings.sitemaps import SITEMAPS
@@ -13,6 +14,7 @@ admin.site.site_title = "COZY admin"
 
 urlpatterns = [
     path("healthz/", healthz, name="healthz"),
+    path("files/<path:name>", stored_file, name="stored_file"),
     path("", site_views.home, name="home"),
     path(settings.DJANGO_ADMIN_URL, admin.site.urls),
     path(settings.DASHBOARD_URL, include("apps.dashboard.urls", namespace="dashboard")),
