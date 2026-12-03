@@ -58,4 +58,18 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # Never block the deploy: record the outcome so /healthz/?key=… can show it.
+    import traceback
+
+    report = ROOT / "build_report.txt"
+    try:
+        main()
+        report.write_text("Database setup during build: OK\n")
+    except BaseException:  # noqa: BLE001
+        details = traceback.format_exc()
+        print("[cozy] Database setup FAILED (deploy continues):\n" + details)
+        try:
+            report.write_text("Database setup during build FAILED:\n" + details)
+        except OSError:
+            pass
+    sys.exit(0)

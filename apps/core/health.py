@@ -18,6 +18,9 @@ def healthz(request):
     report = {"settings": settings.SETTINGS_MODULE, "database_engine": settings.DATABASES["default"]["ENGINE"],
               "database_host": settings.DATABASES["default"].get("HOST", ""),
               "media_storage": settings.STORAGES["default"]["BACKEND"]}
+    build_report = settings.BASE_DIR / "build_report.txt"
+    report["build_database_setup"] = (build_report.read_text().splitlines()[-30:] if build_report.exists()
+                                      else "no report (build script did not run)")
     try:
         from django.db import connection
         from django.db.migrations.executor import MigrationExecutor

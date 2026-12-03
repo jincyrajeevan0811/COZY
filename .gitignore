@@ -15,3 +15,4 @@ media/*
 .vscode/
 .coverage
 htmlcov/
+build_report.txt
