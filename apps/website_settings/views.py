@@ -186,12 +186,31 @@ def robots_txt(request):
 
 
 def error_404(request, exception=None):
-    return render(request, "errors/404.html", status=404)
+    try:
+        return render(request, "errors/404.html", status=404)
+    except Exception:  # the full page needs the database; fall back to a plain page
+        from django.http import HttpResponseNotFound
+
+        return HttpResponseNotFound(
+            "<!doctype html><title>Page not found | COZY</title><body style='font-family:Georgia,serif;"
+            "background:#FBF7F2;text-align:center;padding:15vh 20px'><h1>Page not found</h1>"
+            "<p><a href='/' style='color:#B76E79'>Return to COZY</a></p>")
 
 
 def error_500(request):
     # Rendered without context processors: the database may be the thing that failed.
+    import hmac
+    import sys
+    import traceback
+
+    from django.conf import settings
     from django.http import HttpResponseServerError
     from django.template import loader
+    from django.utils.html import escape
 
+    # Site owner diagnostics: add ?key=<CRON_SECRET> to the failing URL to see the real error.
+    secret = getattr(settings, "CRON_SECRET", "")
+    if secret and hmac.compare_digest(request.GET.get("key", ""), secret) and sys.exc_info()[0]:
+        return HttpResponseServerError("<pre style='white-space:pre-wrap;font-size:13px'>"
+                                       + escape(traceback.format_exc()) + "</pre>")
     return HttpResponseServerError(loader.get_template("errors/500.html").render())

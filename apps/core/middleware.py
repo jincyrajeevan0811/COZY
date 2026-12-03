@@ -11,6 +11,11 @@ class ServerlessSetupCheckMiddleware:
         self.missing = bool(os.environ.get("VERCEL")) and not getattr(settings, "DATABASE_URL", "")
 
     def __call__(self, request):
+        if request.path.rstrip("/") == "/healthz":
+            # Answer diagnostics before sessions, auth and URL routing (they may be what's failing)
+            from .health import healthz
+
+            return healthz(request)
         if self.missing and not request.path.startswith("/static/"):
             from django.http import HttpResponse
 
