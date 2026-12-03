@@ -48,6 +48,7 @@ class DatabaseSchemaEditor(MySQLSchemaEditor):
         if field.unique and not field.primary_key:
             plain = copy.copy(field)
             plain._unique = False
+            plain.__dict__["unique"] = False  # `unique` is a cached_property; the copy carries the cached True
             super().add_field(model, plain)
             self.execute(self._create_unique_sql(model, [field]))
         else:
