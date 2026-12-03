@@ -51,7 +51,7 @@
               {% if request.user|can:"products.manage" %}
               <a href="{% url 'dashboard:product_edit' p.pk %}" class="btn btn-d-light btn-icon" title="Edit"><i class="bi bi-pencil"></i></a>
               <button formaction="{% url 'dashboard:product_toggle' p.pk %}" class="btn btn-d-light btn-icon" title="{% if p.is_active %}Deactivate{% else %}Activate{% endif %}"><i class="bi bi-power"></i></button>
-              <button formaction="{% url 'dashboard:product_delete' p.pk %}" class="btn btn-d-light btn-icon text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+              <button formaction="{% url 'dashboard:product_delete' p.pk %}" data-confirm="Delete “{{ p.name }}”? Products that have orders are deactivated instead." class="btn btn-d-light btn-icon text-danger" title="Delete"><i class="bi bi-trash"></i></button>
               {% endif %}
             </td>
           </tr>

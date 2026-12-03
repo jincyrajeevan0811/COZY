@@ -16,14 +16,20 @@
   const confirmModal = $("#confirmModal");
   document.addEventListener("submit", (e) => {
     const form = e.target;
-    if (!form.matches("[data-confirm]") || form.dataset.confirmed) return;
+    const submitter = e.submitter;
+    if (form.dataset.confirmed) { delete form.dataset.confirmed; return; }
+    // A button can carry its own question (e.g. Delete); other buttons with their own formaction
+    // (e.g. Activate/Deactivate) skip the form-level question meant for bulk actions.
+    let question = submitter && submitter.dataset.confirm;
+    if (!question && !(submitter && submitter.hasAttribute("formaction"))) question = form.dataset.confirm;
+    if (!question) return;
     e.preventDefault();
-    if (!confirmModal) { if (window.confirm(form.dataset.confirm)) { form.dataset.confirmed = "1"; form.submit(); } return; }
-    $(".confirm-text", confirmModal).textContent = form.dataset.confirm;
+    // requestSubmit(submitter) keeps the clicked button's formaction/name/value; form.submit() would lose them
+    const go = () => { form.dataset.confirmed = "1"; submitter ? form.requestSubmit(submitter) : form.requestSubmit(); };
+    if (!confirmModal) { if (window.confirm(question)) go(); return; }
+    $(".confirm-text", confirmModal).textContent = question;
     const modal = bootstrap.Modal.getOrCreateInstance(confirmModal);
-    const ok = $(".confirm-ok", confirmModal);
-    const handler = () => { form.dataset.confirmed = "1"; modal.hide(); form.submit(); };
-    ok.onclick = handler;
+    $(".confirm-ok", confirmModal).onclick = () => { modal.hide(); go(); };
     modal.show();
   });
 
