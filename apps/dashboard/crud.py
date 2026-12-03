@@ -17,6 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
 from apps.accounts.rbac import permission_required
@@ -75,13 +76,13 @@ def render_cell(obj, accessor, kind=None):
     if kind == "image" or isinstance(value, FieldFile):
         if value:
             return format_html('<img src="{}" class="table-thumb" alt="" loading="lazy">', value.url)
-        return format_html('<span class="table-thumb placeholder-thumb"><i class="bi bi-image"></i></span>')
+        return mark_safe('<span class="table-thumb placeholder-thumb"><i class="bi bi-image"></i></span>')
     if kind == "color" and value:
         return format_html('<span class="swatch" style="background:{}"></span> {}', value, value)
     if isinstance(value, bool):
         if value:
-            return format_html('<span class="badge rounded-pill badge-soft-success">Yes</span>')
-        return format_html('<span class="badge rounded-pill badge-soft-secondary">No</span>')
+            return mark_safe('<span class="badge rounded-pill badge-soft-success">Yes</span>')
+        return mark_safe('<span class="badge rounded-pill badge-soft-secondary">No</span>')
     if isinstance(value, datetime):
         return timezone.localtime(value).strftime("%d %b %Y, %I:%M %p")
     if isinstance(value, date):
@@ -89,7 +90,7 @@ def render_cell(obj, accessor, kind=None):
     if isinstance(value, Decimal):
         return f"{value:.2f}"
     if value is None or value == "":
-        return format_html('<span class="text-muted">—</span>')
+        return mark_safe('<span class="text-muted">—</span>')
     if kind == "strong":
         return format_html("<strong>{}</strong>", value)
     return str(value)
