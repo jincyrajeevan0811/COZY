@@ -16,6 +16,37 @@ os.chdir(ROOT)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.prod")
 
 
+def _drop_leftovers_of_unmigrated_apps():
+    """MySQL/TiDB can't roll back table creation, so an interrupted first migrate leaves tables
+    behind that block every later attempt ("Table … already exists"). For apps with NO recorded
+    migrations (so they can't hold real data), drop those leftover tables before migrating."""
+    from django.apps import apps
+    from django.db import connection
+    from django.db.migrations.recorder import MigrationRecorder
+
+    recorder = MigrationRecorder(connection)
+    applied_apps = {app for app, _ in recorder.applied_migrations()} if recorder.has_table() else set()
+    existing = set(connection.introspection.table_names())
+    leftovers = []
+    for config in apps.get_app_configs():
+        if config.label in applied_apps:
+            continue
+        for model in config.get_models(include_auto_created=True):
+            table = model._meta.db_table
+            if table in existing and table not in leftovers:
+                leftovers.append(table)
+    if not leftovers:
+        return
+    print(f"[cozy] Removing {len(leftovers)} leftover table(s) from an interrupted setup: {', '.join(leftovers)}")
+    with connection.cursor() as cursor:
+        if connection.vendor == "mysql":
+            cursor.execute("SET FOREIGN_KEY_CHECKS = 0")
+        for table in leftovers:
+            cursor.execute(f"DROP TABLE IF EXISTS {connection.ops.quote_name(table)}")
+        if connection.vendor == "mysql":
+            cursor.execute("SET FOREIGN_KEY_CHECKS = 1")
+
+
 def main():
     if not os.environ.get("DATABASE_URL"):
         print("[cozy] DATABASE_URL is not set – skipping database setup.")
@@ -26,6 +57,7 @@ def main():
 
     django.setup()
 
+    _drop_leftovers_of_unmigrated_apps()
     print("[cozy] Applying database migrations…")
     call_command("migrate", interactive=False, verbosity=1)
 
