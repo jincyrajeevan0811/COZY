@@ -124,7 +124,7 @@ def _database_from_url(url):
 
     parsed = urlparse(url)
     engines = {"postgres": "django.db.backends.postgresql", "postgresql": "django.db.backends.postgresql",
-               "mysql": "django.db.backends.mysql"}
+               "mysql": "apps.core.db_backends.mysql"}
     scheme = parsed.scheme.split("+")[0]
     if scheme not in engines:
         raise ImproperlyConfigured(f"Unsupported DATABASE_URL scheme: {parsed.scheme}")
@@ -166,7 +166,7 @@ if DATABASE_URL:
 elif DB_ENGINE == "mysql":
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.mysql",
+            "ENGINE": "apps.core.db_backends.mysql",  # Django's MySQL backend, TiDB-compatible
             "NAME": env("DB_NAME", "cozy"),
             "USER": env("DB_USER", "cozy"),
             "PASSWORD": env("DB_PASSWORD", ""),
